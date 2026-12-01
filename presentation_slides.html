@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Courier Delivery Route Optimization - Presentation</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background: #0f172a; color: #f8fafc; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; padding: 20px; }
+        .slide-container { width: 1000px; max-width: 95vw; height: 600px; background: #1e293b; border-radius: 16px; box-shadow: 0 20px 40px rgba(0,0,0,0.5); padding: 40px 50px; display: none; flex-direction: column; justify-content: space-between; border: 1px solid #334155; position: relative; overflow-y: auto; }
+        .slide-container.active { display: flex; animation: fadeIn 0.3s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .header { border-bottom: 2px solid #3b82f6; padding-bottom: 12px; margin-bottom: 20px; }
+        .title { font-size: 26px; font-weight: 700; color: #60a5fa; }
+        .subtitle { font-size: 14px; color: #94a3b8; margin-top: 4px; }
+        
+        .content { flex-grow: 1; font-size: 16px; line-height: 1.6; color: #cbd5e1; }
+        ul { margin-left: 25px; margin-top: 10px; }
+        li { margin-bottom: 10px; }
+        
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .card { background: #0f172a; border-radius: 10px; padding: 18px; border-left: 4px solid #3b82f6; }
+        .card h4 { color: #38bdf8; margin-bottom: 8px; font-size: 17px; }
+        
+        table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 14px; }
+        th, td { border: 1px solid #475569; padding: 8px 12px; text-align: left; }
+        th { background: #334155; color: #38bdf8; }
+        tr:nth-child(even) { background: #1e293b; }
+        
+        .highlight { color: #4ade80; font-weight: bold; }
+        .badge { background: #1e3a8a; color: #93c5fd; padding: 3px 8px; border-radius: 4px; font-size: 12px; font-weight: 600; }
+        
+        .controls { display: flex; justify-content: space-between; align-items: center; width: 1000px; max-width: 95vw; margin-top: 18px; }
+        button { background: #2563eb; color: white; border: none; padding: 10px 24px; border-radius: 8px; font-size: 15px; font-weight: 600; cursor: pointer; transition: 0.2s; }
+        button:hover { background: #1d4ed8; }
+        button:disabled { background: #475569; cursor: not-allowed; }
+        .counter { font-size: 14px; color: #94a3b8; font-weight: 600; }
+    </style>
+</head>
+<body>
+
+    <!-- Slide 1: Title -->
+    <div class="slide-container active" id="slide-1">
+        <div style="text-align: center; margin: auto;">
+            <span class="badge" style="font-size: 14px; padding: 6px 12px;">MAT4002 - Introduction to Operations Research</span>
+            <h1 style="font-size: 36px; color: #60a5fa; margin: 20px 0 10px 0;">Courier Delivery Route Optimization</h1>
+            <h3 style="color: #94a3b8; font-weight: 400; margin-bottom: 30px;">Using the Transportation Problem (Linear Programming Technique)</h3>
+            <div style="background: #0f172a; display: inline-block; padding: 20px 40px; border-radius: 12px; border: 1px solid #334155; text-align: left;">
+                <p><strong>Students:</strong> Nivedith P (20252MCA0058), Nakul Satheesh (20252MCA0057)</p>
+                <p><strong>Program:</strong> Master of Computer Applications (MCA - 3MCA01)</p>
+                <p><strong>Institution:</strong> Presidency University, Bengaluru (School of Information Science)</p>
+                <p><strong>Academic Year:</strong> 2026–27 | <strong>Date:</strong> 26/11/2026</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 2: Problem Statement -->
+    <div class="slide-container" id="slide-2">
+        <div class="header">
+            <div class="title">1. Problem Statement & Motivation</div>
+            <div class="subtitle">Daily Last-Mile Courier Distribution Challenge in Bengaluru</div>
+        </div>
+        <div class="content grid-2">
+            <div class="card">
+                <h4>Urban Courier Complexity</h4>
+                <ul>
+                    <li>Parcels accumulate daily at multiple regional sorting hubs.</li>
+                    <li>Each hub has fixed capacity; each delivery zone requires exact parcel counts.</li>
+                    <li>Ad-hoc or heuristic dispatch decisions result in redundant cross-city transit, driver fatigue, and excessive fuel costs.</li>
+                </ul>
+            </div>
+            <div class="card">
+                <h4>Network Configuration</h4>
+                <ul>
+                    <li><strong>3 Hubs (Supply):</strong> Yelahanka (300), Whitefield (400), Electronic City (300) = <strong>1,000 parcels</strong>.</li>
+                    <li><strong>4 Zones (Demand):</strong> Indiranagar (250), Koramangala (300), Jayanagar (250), Hebbal (200) = <strong>1,000 parcels</strong>.</li>
+                    <li><strong>Balanced Problem:</strong> Total Supply = Total Demand (1,000).</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 3: LP Mathematical Formulation -->
+    <div class="slide-container" id="slide-3">
+        <div class="header">
+            <div class="title">2. Linear Programming Formulation</div>
+            <div class="subtitle">Standard Transportation Problem (Balanced m × n)</div>
+        </div>
+        <div class="content">
+            <p><strong>Objective Function:</strong> Minimize total daily dispatch cost:</p>
+            <div style="background: #0f172a; padding: 12px; border-radius: 8px; font-family: monospace; color: #38bdf8; margin: 10px 0;">
+                Minimize Z = ∑∑ (c_ij · x_ij) for i=1..3, j=1..4
+            </div>
+            <div class="grid-2" style="margin-top: 15px;">
+                <div class="card">
+                    <h4>Supply Constraints (Hub Outflow)</h4>
+                    <p style="font-family: monospace; font-size: 13px;">
+                        x11 + x12 + x13 + x14 = 300 (H1 Yelahanka)<br>
+                        x21 + x22 + x23 + x24 = 400 (H2 Whitefield)<br>
+                        x31 + x32 + x33 + x34 = 300 (H3 Electronic City)
+                    </p>
+                </div>
+                <div class="card">
+                    <h4>Demand Constraints (Zone Inflow)</h4>
+                    <p style="font-family: monospace; font-size: 13px;">
+                        x11 + x21 + x31 = 250 (Z1 Indiranagar)<br>
+                        x12 + x22 + x32 = 300 (Z2 Koramangala)<br>
+                        x13 + x23 + x33 = 250 (Z3 Jayanagar)<br>
+                        x14 + x24 + x34 = 200 (Z4 Hebbal)
+                    </p>
+                </div>
+            </div>
+            <p style="margin-top: 15px;"><strong>Non-negativity:</strong> x_ij ≥ 0 for all i, j. Independent constraints = m + n - 1 = 6.</p>
+        </div>
+    </div>
+
+    <!-- Slide 4: Cost Matrix -->
+    <div class="slide-container" id="slide-4">
+        <div class="header">
+            <div class="title">3. Unit Delivery Cost Matrix (₹ / parcel)</div>
+            <div class="subtitle">Empirical Transit & Handling Costs across Bengaluru</div>
+        </div>
+        <div class="content">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Hub (Origin) \ Zone (Dest)</th>
+                        <th>Z1 Indiranagar</th>
+                        <th>Z2 Koramangala</th>
+                        <th>Z3 Jayanagar</th>
+                        <th>Z4 Hebbal</th>
+                        <th>Hub Capacity</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>H1 Yelahanka</strong> (North)</td>
+                        <td>₹14</td>
+                        <td>₹18</td>
+                        <td>₹22</td>
+                        <td style="color:#4ade80; font-weight:bold;">₹8 (Min)</td>
+                        <td><strong>300</strong></td>
+                    </tr>
+                    <tr>
+                        <td><strong>H2 Whitefield</strong> (East)</td>
+                        <td style="color:#4ade80; font-weight:bold;">₹9 (Min)</td>
+                        <td>₹12</td>
+                        <td>₹20</td>
+                        <td>₹21</td>
+                        <td><strong>400</strong></td>
+                    </tr>
+                    <tr>
+                        <td><strong>H3 Electronic City</strong> (South)</td>
+                        <td>₹20</td>
+                        <td style="color:#4ade80; font-weight:bold;">₹10</td>
+                        <td style="color:#4ade80; font-weight:bold;">₹11 (Min)</td>
+                        <td>₹25 (Max)</td>
+                        <td><strong>300</strong></td>
+                    </tr>
+                    <tr style="background:#334155; font-weight:bold;">
+                        <td><strong>Zone Demand</strong></td>
+                        <td><strong>250</strong></td>
+                        <td><strong>300</strong></td>
+                        <td><strong>250</strong></td>
+                        <td><strong>200</strong></td>
+                        <td><strong>Total: 1,000</strong></td>
+                    </tr>
+                </tbody>
+            </table>
+            <p style="margin-top: 15px; font-size: 14px; color: #94a3b8;">
+                Costs reflect road distance, traffic bottlenecks, and toll overheads. For instance, H3 to Z4 traverses the entire length of the city (₹25), while H1 to Z4 is directly connected via the airport expressway (₹8).
+            </p>
+        </div>
+    </div>
+
+    <!-- Slide 5: Initial Solution Methods -->
+    <div class="slide-container" id="slide-5">
+        <div class="header">
+            <div class="title">4. Initial Basic Feasible Solution (IBFS)</div>
+            <div class="subtitle">Comparing NWC, Least Cost, and Vogel's Approximation (VAM)</div>
+        </div>
+        <div class="content">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Method</th>
+                        <th>Allocations (Hub → Zone: Parcels)</th>
+                        <th>Total Cost (₹)</th>
+                        <th>Cost vs Optimal</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>North-West Corner (NWC)</strong></td>
+                        <td>H1-Z1: 250, H1-Z2: 50, H2-Z2: 250, H2-Z3: 150, H3-Z3: 100, H3-Z4: 200</td>
+                        <td style="color: #f87171; font-weight: bold;">₹16,500</td>
+                        <td>+ ₹5,900 (+35.8%)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Least Cost Method (LCM)</strong></td>
+                        <td>H1-Z3: 100, H1-Z4: 200, H2-Z1: 250, H2-Z3: 150, H3-Z2: 300</td>
+                        <td style="color: #fbbf24; font-weight: bold;">₹12,050</td>
+                        <td>+ ₹1,450 (+12.0%)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Vogel's (VAM)</strong></td>
+                        <td>H1-Z1: 100, H1-Z4: 200, H2-Z1: 150, H2-Z2: 250, H3-Z2: 50, H3-Z3: 250</td>
+                        <td style="color: #4ade80; font-weight: bold;">₹10,600</td>
+                        <td>₹0 (Direct Optimum!)</td>
+                    </tr>
+                </tbody>
+            </table>
+            <div class="card" style="margin-top: 15px;">
+                <h4>Why VAM Outperforms Other Methods</h4>
+                <p>VAM evaluates opportunity loss penalties (difference between lowest two costs). By prioritizing allocations where delaying would cause severe cost escalation, it arrived straight at the optimal point!</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 6: MODI Optimality Proof -->
+    <div class="slide-container" id="slide-6">
+        <div class="header">
+            <div class="title">5. Optimality Verification: MODI (u-v) Method</div>
+            <div class="subtitle">Proof of Global Optimality and Uniqueness</div>
+        </div>
+        <div class="content">
+            <p>Setting reference potential <strong>u1 = 0</strong> and solving <strong>u_i + v_j = c_ij</strong> for basic cells:</p>
+            <div style="background: #0f172a; padding: 10px; border-radius: 8px; font-family: monospace; color: #38bdf8; margin: 8px 0; font-size: 13px;">
+                u = [0.0, -5.0, -7.0] (Hubs H1, H2, H3)<br>
+                v = [14.0, 17.0, 18.0, 8.0] (Zones Z1, Z2, Z3, Z4)
+            </div>
+            <p>Opportunity Cost Evaluation Matrix: <strong>Δ_ij = c_ij - u_i - v_j</strong></p>
+            <table>
+                <thead>
+                    <tr><th>Hub \ Zone</th><th>Z1</th><th>Z2</th><th>Z3</th><th>Z4</th><th>u_i</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td>H1 Yelahanka</td><td><em>Allocated</em></td><td class="highlight">Δ12 = 1</td><td class="highlight">Δ13 = 4</td><td><em>Allocated</em></td><td>0</td></tr>
+                    <tr><td>H2 Whitefield</td><td><em>Allocated</em></td><td><em>Allocated</em></td><td class="highlight">Δ23 = 7</td><td class="highlight">Δ24 = 18</td><td>-5</td></tr>
+                    <tr><td>H3 Electronic City</td><td class="highlight">Δ31 = 13</td><td><em>Allocated</em></td><td><em>Allocated</em></td><td class="highlight">Δ34 = 24</td><td>-7</td></tr>
+                    <tr style="background:#334155;"><td><strong>v_j</strong></td><td>14</td><td>17</td><td>18</td><td>8</td><td></td></tr>
+                </tbody>
+            </table>
+            <p style="margin-top: 10px; color: #4ade80; font-weight: bold;">
+                ✔ All Δ_ij ≥ 0: The solution is GUARANTEED OPTIMAL. Since all unused cells have Δ > 0, the optimal solution is UNIQUE!
+            </p>
+        </div>
+    </div>
+
+    <!-- Slide 7: Final Optimal Dispatch -->
+    <div class="slide-container" id="slide-7">
+        <div class="header">
+            <div class="title">6. Final Optimal Route Plan</div>
+            <div class="subtitle">Detailed Parcel Allocations and Expenditure Breakdown</div>
+        </div>
+        <div class="content">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Origin Hub</th>
+                        <th>Destination Zone</th>
+                        <th>Parcels Dispatched</th>
+                        <th>Rate (₹/parcel)</th>
+                        <th>Lane Cost (₹)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td>H1 Yelahanka</td><td>Z1 Indiranagar</td><td>100</td><td>₹14</td><td>₹1,400</td></tr>
+                    <tr><td>H1 Yelahanka</td><td>Z4 Hebbal</td><td>200</td><td>₹8</td><td>₹1,600</td></tr>
+                    <tr><td>H2 Whitefield</td><td>Z1 Indiranagar</td><td>150</td><td>₹9</td><td>₹1,350</td></tr>
+                    <tr><td>H2 Whitefield</td><td>Z2 Koramangala</td><td>250</td><td>₹12</td><td>₹3,000</td></tr>
+                    <tr><td>H3 Electronic City</td><td>Z2 Koramangala</td><td>50</td><td>₹10</td><td>₹500</td></tr>
+                    <tr><td>H3 Electronic City</td><td>Z3 Jayanagar</td><td>250</td><td>₹11</td><td>₹2,750</td></tr>
+                    <tr style="background:#334155; font-weight:bold;">
+                        <td colspan="2">TOTAL</td>
+                        <td>1,000 Parcels</td>
+                        <td>₹10.60 avg</td>
+                        <td style="color:#4ade80;">₹10,600</td>
+                    </tr>
+                </tbody>
+            </table>
+            <p style="margin-top: 15px; font-size: 14px; color: #cbd5e1;">
+                <strong>Hub Dispatches:</strong> H1 = ₹3,000 (300 parcels) | H2 = ₹4,350 (400 parcels) | H3 = ₹3,250 (300 parcels).
+            </p>
+        </div>
+    </div>
+
+    <!-- Slide 8: Sensitivity Analysis -->
+    <div class="slide-container" id="slide-8">
+        <div class="header">
+            <div class="title">7. Sensitivity & Break-Even Analysis</div>
+            <div class="subtitle">Economic Vulnerability of Unused Courier Lanes</div>
+        </div>
+        <div class="content">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Unused Route</th>
+                        <th>Current Rate (₹)</th>
+                        <th>Opportunity Cost Δ (₹)</th>
+                        <th>Break-Even Rate (₹)</th>
+                        <th>Required Drop (%)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td>H1 → Z2 (Koramangala)</td><td>₹18</td><td class="highlight">₹1</td><td>₹17</td><td>5.6%</td></tr>
+                    <tr><td>H1 → Z3 (Jayanagar)</td><td>₹22</td><td>₹4</td><td>₹18</td><td>18.2%</td></tr>
+                    <tr><td>H2 → Z3 (Jayanagar)</td><td>₹20</td><td>₹7</td><td>₹13</td><td>35.0%</td></tr>
+                    <tr><td>H2 → Z4 (Hebbal)</td><td>₹21</td><td>₹18</td><td>₹3</td><td>85.7%</td></tr>
+                    <tr><td>H3 → Z1 (Indiranagar)</td><td>₹20</td><td>₹13</td><td>₹7</td><td>65.0%</td></tr>
+                    <tr><td>H3 → Z4 (Hebbal)</td><td>₹25</td><td>₹24</td><td>₹1</td><td>96.0%</td></tr>
+                </tbody>
+            </table>
+            <div class="card" style="margin-top: 12px;">
+                <h4>Managerial Decision Rule</h4>
+                <p><strong>Route H1 → Z2</strong> is a prime backup route. If new bypass roads or toll exemptions reduce the cost from ₹18 to &lt;₹17, it enters the optimal solution immediately.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 9: Python Verification & Tooling -->
+    <div class="slide-container" id="slide-9">
+        <div class="header">
+            <div class="title">8. Computational Verification & Dashboard</div>
+            <div class="subtitle">SciPy HiGHS Solver & Streamlit Interactive Application</div>
+        </div>
+        <div class="content grid-2">
+            <div class="card">
+                <h4>SciPy LP Solver Verification</h4>
+                <ul>
+                    <li>Solver: <code>scipy.optimize.linprog(method='highs')</code></li>
+                    <li>Status: <strong>Optimization terminated successfully (Optimal)</strong></li>
+                    <li>Optimal Objective: <strong>₹10,600.00</strong></li>
+                    <li>Dual Marginals: <code>[-0, -5, -7, 14, 17, 18, 8]</code> matches hand-calculated MODI u-v values exactly!</li>
+                </ul>
+            </div>
+            <div class="card">
+                <h4>Interactive Streamlit App (app.py)</h4>
+                <ul>
+                    <li>Live dynamic recalculation of allocations.</li>
+                    <li>Interactive slider controls for supply & demand shifts.</li>
+                    <li>Visual network routing graphs & stacked dispatch bars.</li>
+                    <li>Scenario simulation for fuel surcharges and route closures.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 10: Conclusion & SDG -->
+    <div class="slide-container" id="slide-10">
+        <div class="header">
+            <div class="title">9. Conclusion & SDG Alignment</div>
+            <div class="subtitle">Operational Impact & Sustainable Urban Logistics</div>
+        </div>
+        <div class="content">
+            <div class="grid-2">
+                <div class="card">
+                    <h4>Key Findings</h4>
+                    <ul>
+                        <li>Linear Programming eliminates guesswork in last-mile courier routing.</li>
+                        <li>Saves <strong>₹5,900/day (35.8%)</strong> vs heuristic NWC dispatch.</li>
+                        <li>The globally lowest route per zone is not always selected in isolation; system-wide supply balance determines optimal cost.</li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <h4>UN Sustainable Development Goals</h4>
+                    <ul>
+                        <li><strong>SDG 9:</strong> Industry, Innovation & Infrastructure (Smart logistics).</li>
+                        <li><strong>SDG 11:</strong> Sustainable Cities (Reduced city traffic congestion).</li>
+                        <li><strong>SDG 12:</strong> Responsible Consumption (Fuel waste elimination).</li>
+                        <li><strong>SDG 13:</strong> Climate Action (Reduced vehicle carbon emissions).</li>
+                    </ul>
+                </div>
+            </div>
+            <p style="text-align: center; margin-top: 25px; font-size: 18px; color: #60a5fa; font-weight: bold;">
+                Thank You! Questions & Viva Discussion
+            </p>
+        </div>
+    </div>
+
+    <!-- Navigation Controls -->
+    <div class="controls">
+        <button id="prevBtn" onclick="prevSlide()" disabled>← Previous</button>
+        <span class="counter" id="slideCounter">Slide 1 of 10</span>
+        <button id="nextBtn" onclick="nextSlide()">Next →</button>
+    </div>
+
+    <script>
+        let currentSlide = 1;
+        const totalSlides = 10;
+
+        function updateSlide() {
+            for (let i = 1; i <= totalSlides; i++) {
+                const el = document.getElementById(`slide-${i}`);
+                if (el) el.classList.remove('active');
+            }
+            document.getElementById(`slide-${currentSlide}`).classList.add('active');
+            document.getElementById('slideCounter').innerText = `Slide ${currentSlide} of ${totalSlides}`;
+            document.getElementById('prevBtn').disabled = (currentSlide === 1);
+            document.getElementById('nextBtn').disabled = (currentSlide === totalSlides);
+        }
+
+        function nextSlide() {
+            if (currentSlide < totalSlides) {
+                currentSlide++;
+                updateSlide();
+            }
+        }
+
+        function prevSlide() {
+            if (currentSlide > 1) {
+                currentSlide--;
+                updateSlide();
+            }
+        }
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'ArrowRight' || e.key === ' ') nextSlide();
+            if (e.key === 'ArrowLeft') prevSlide();
+        });
+    </script>
+</body>
+</html>
